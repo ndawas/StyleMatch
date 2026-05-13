@@ -87,8 +87,6 @@ StyleMatch/
 ## Hackathon
 
 - **Event:** Silicon Valley Hackathon · Perfect Corp × Startup World Cup
-- **Date:** May 7, 2026 · Computer History Museum, Mountain View
-- **Prizes:** $1,500 (1st place) · $1,000 (2nd place)
 - **API Credits:** 1000 units via code `Pegasus1000` ✓
 
 ## Built With
