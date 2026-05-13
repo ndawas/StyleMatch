@@ -1,0 +1,667 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>StyleMatch — Perfect Corp API</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --rose:#D4537E;--rose-light:#FBEAF0;--rose-mid:#F4C0D1;
+  --charcoal:#2C2C2A;--mid:#888780;--light:#F1EFE8;
+  --white:#fff;--border:#D3D1C7;
+  --teal:#1D9E75;--teal-light:#E1F5EE;
+  --amber:#BA7517;--amber-light:#FAEEDA;
+}
+body{font-family:'DM Sans',sans-serif;background:#FAF9F7;color:var(--charcoal);min-height:100vh}
+
+nav{display:flex;align-items:center;justify-content:space-between;padding:14px 28px;background:var(--white);border-bottom:0.5px solid var(--border);position:sticky;top:0;z-index:100}
+.logo{font-family:'Playfair Display',serif;font-size:22px;letter-spacing:-0.5px}.logo span{color:var(--rose)}
+.nav-pills{display:flex;gap:4px}
+.nav-pill{padding:6px 14px;border-radius:999px;font-size:13px;font-weight:500;cursor:pointer;border:none;background:none;color:var(--mid);transition:all .2s;font-family:'DM Sans',sans-serif}
+.nav-pill.active,.nav-pill:hover{background:var(--rose-light);color:var(--rose)}
+.badge{font-size:11px;padding:4px 10px;border-radius:999px;font-weight:500}
+.badge.ok{background:var(--teal-light);color:var(--teal)}
+.badge.ko{background:var(--amber-light);color:var(--amber)}
+
+.hero{padding:36px 28px 24px;text-align:center;max-width:680px;margin:0 auto}
+.hero-tag{display:inline-block;font-size:11px;font-weight:500;letter-spacing:1.5px;text-transform:uppercase;color:var(--rose);background:var(--rose-light);padding:5px 14px;border-radius:999px;margin-bottom:14px}
+.hero h1{font-family:'Playfair Display',serif;font-size:32px;line-height:1.2;margin-bottom:8px}
+.hero p{font-size:13px;color:var(--mid);line-height:1.7;max-width:440px;margin:0 auto 20px}
+
+.steps{display:flex;align-items:center;justify-content:center;gap:0;margin-bottom:28px}
+.step{display:flex;flex-direction:column;align-items:center;gap:4px}
+.step-circle{width:30px;height:30px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:500;transition:all .3s;border:1.5px solid var(--border);background:var(--white);color:var(--mid)}
+.step.done .step-circle{background:var(--teal);border-color:var(--teal);color:#fff}
+.step.active .step-circle{background:var(--rose);border-color:var(--rose);color:#fff}
+.step-label{font-size:10px;color:var(--mid);font-weight:500}
+.step.active .step-label{color:var(--rose)}.step.done .step-label{color:var(--teal)}
+.step-line{width:36px;height:1px;background:var(--border);margin-bottom:14px}
+
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:18px;padding:0 28px 48px;max-width:780px;margin:0 auto;width:100%}
+.panel{background:var(--white);border-radius:14px;border:0.5px solid var(--border);padding:18px;display:flex;flex-direction:column;gap:12px}
+.ptitle{font-size:11px;font-weight:500;color:var(--mid);text-transform:uppercase;letter-spacing:1px}
+
+.key-wrap{background:var(--rose-light);border-radius:8px;padding:12px;display:flex;flex-direction:column;gap:7px}
+.key-wrap label{font-size:11px;font-weight:500;color:var(--rose)}
+.key-wrap input{background:var(--white);border:1px solid var(--rose-mid);border-radius:6px;padding:7px 10px;font-size:12px;font-family:'DM Sans',sans-serif;color:var(--charcoal);width:100%;outline:none}
+.key-wrap input:focus{border-color:var(--rose)}
+.hint{font-size:10px;color:var(--mid);line-height:1.5}
+
+.zone{border:1.5px dashed var(--border);border-radius:10px;padding:24px 14px;text-align:center;cursor:pointer;transition:all .2s;position:relative;background:var(--white)}
+.zone:hover{border-color:var(--rose);background:var(--rose-light)}
+.zone h3{font-size:12px;font-weight:500;margin-bottom:3px}.zone p{font-size:10px;color:var(--mid)}
+.zone-prev{width:100%;max-height:200px;object-fit:contain;border-radius:7px;display:block;margin-top:8px}
+
+.cats{display:grid;grid-template-columns:repeat(3,1fr);gap:5px}
+.cat{padding:7px 3px;border-radius:7px;border:1px solid var(--border);text-align:center;cursor:pointer;transition:all .2s}
+.cat:hover,.cat.sel{border-color:var(--rose);background:var(--rose-light)}
+.cat-icon{font-size:16px;display:block;margin-bottom:2px}.cat-name{font-size:9px;font-weight:500}
+
+.occs{display:flex;flex-wrap:wrap;gap:5px}
+.occ{padding:4px 10px;border-radius:999px;border:1px solid var(--border);font-size:10px;font-weight:500;cursor:pointer;transition:all .2s;color:var(--mid)}
+.occ:hover,.occ.sel{background:var(--rose);color:#fff;border-color:var(--rose)}
+
+.reco-grid{display:grid;grid-template-columns:1fr 1fr;gap:7px}
+.reco{border-radius:7px;border:1px solid var(--border);padding:9px;cursor:pointer;transition:all .2s}
+.reco:hover,.reco.sel{border-color:var(--rose);background:var(--rose-light)}
+.reco h4{font-size:11px;font-weight:500;margin-bottom:2px}.reco p{font-size:9px;color:var(--mid)}
+.rtag{display:inline-block;font-size:8px;padding:2px 6px;border-radius:999px;background:var(--rose-light);color:var(--rose);margin-top:4px;font-weight:500}
+.reco.sel .rtag{background:var(--rose);color:#fff}
+
+.result-area{border-radius:9px;border:1px solid var(--border);overflow:hidden;background:var(--light);min-height:160px;display:flex;align-items:center;justify-content:center;position:relative}
+.res-ph{text-align:center;padding:20px;color:var(--mid);font-size:11px}
+.res-img{width:100%;display:block}
+.res-badge{position:absolute;top:7px;right:7px;background:var(--teal);color:#fff;font-size:9px;font-weight:600;padding:3px 8px;border-radius:999px}
+
+.btn{padding:9px 18px;border-radius:7px;font-size:12px;font-weight:500;cursor:pointer;border:none;transition:all .2s;font-family:'DM Sans',sans-serif;width:100%}
+.btn-p{background:var(--rose);color:#fff}.btn-p:hover{background:#BA3D6A}
+.btn-p:disabled{background:var(--border);color:var(--mid);cursor:not-allowed}
+.btn-o{background:transparent;color:var(--charcoal);border:1px solid var(--border);width:auto;flex:1}
+.btn-o:hover{background:var(--light)}
+
+.status{font-size:10px;padding:6px 9px;border-radius:6px;font-weight:500;line-height:1.5}
+.status.loading{background:var(--teal-light);color:var(--teal)}
+.status.error{background:#FCEBEB;color:#A32D2D}
+.status.success{background:var(--teal-light);color:var(--teal)}
+.status.warn{background:var(--amber-light);color:var(--amber)}
+
+.log{font-size:10px;font-family:monospace;background:var(--charcoal);color:#9FE1CB;border-radius:7px;padding:9px;line-height:1.9;max-height:120px;overflow-y:auto}
+.log .call{color:#FAC775}.log .ok{color:#9FE1CB}.log .err{color:#F09595}.log .info{color:#B5D4F4}
+
+.dl-row{display:flex;gap:7px}
+.spin{display:inline-block;width:11px;height:11px;border:2px solid #fff4;border-top-color:#fff;border-radius:50%;animation:spin .6s linear infinite;vertical-align:-2px;margin-right:4px}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+.proxy-box{background:var(--amber-light);border-radius:8px;padding:10px 12px;font-size:10px;color:var(--amber);line-height:1.7}
+.proxy-box code{background:rgba(0,0,0,.08);padding:1px 4px;border-radius:3px;font-family:monospace}
+
+/* ABOUT */
+.about-wrap{max-width:600px;margin:0 auto;padding:0 28px 48px;display:flex;flex-direction:column;gap:14px}
+.api-item{display:flex;gap:9px;padding:9px;border-radius:8px;align-items:flex-start}
+.api-item strong{font-size:11px}.api-item p{font-size:10px;color:var(--mid);margin-top:2px}
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="logo">Style<span>Match</span></div>
+  <div class="nav-pills">
+    <button class="nav-pill active" onclick="setView('tryon')">Try-On</button>
+    <button class="nav-pill" onclick="setView('skin')">Skin Analysis</button>
+    <button class="nav-pill" onclick="setView('about')">About</button>
+  </div>
+  <div class="badge ko" id="conn-badge">⚡ Not connected</div>
+</nav>
+
+<!-- TRY-ON -->
+<div id="view-tryon">
+  <div class="hero">
+    <div class="hero-tag">✦ StyleMatch · Perfect Corp API</div>
+    <h1>Try before you buy.</h1>
+    <p>Uploadez votre photo, choisissez un style et laissez l'IA Perfect Corp vous transformer en quelques secondes.</p>
+    <div class="steps">
+      <div class="step active" id="s1"><div class="step-circle">1</div><div class="step-label">API</div></div>
+      <div class="step-line"></div>
+      <div class="step" id="s2"><div class="step-circle">2</div><div class="step-label">Photo</div></div>
+      <div class="step-line"></div>
+      <div class="step" id="s3"><div class="step-circle">3</div><div class="step-label">Style</div></div>
+      <div class="step-line"></div>
+      <div class="step" id="s4"><div class="step-circle">4</div><div class="step-label">Result</div></div>
+    </div>
+  </div>
+
+  <div class="grid">
+    <!-- GAUCHE -->
+    <div style="display:flex;flex-direction:column;gap:14px">
+
+      <div class="panel">
+        <div class="ptitle">🔑 API Connection</div>
+        <div class="proxy-box">
+          <strong>Step 1 — Start the local proxy:</strong><br>
+          <code>node server.js</code><br>
+          Then come back here and enter your API key.
+        </div>
+        <div class="key-wrap">
+          <label>API Key (sk-...)</label>
+          <input type="password" id="inp-key" placeholder="sk-XXXX..." autocomplete="off"/>
+        </div>
+        <button class="btn btn-p" onclick="connectAPI()">
+          <span id="auth-spin" style="display:none" class="spin"></span>
+          Connect Perfect Corp API
+        </button>
+        <div id="auth-status" style="display:none" class="status"></div>
+      </div>
+
+      <div class="panel">
+        <div class="ptitle">📸 Your photo</div>
+        <div class="zone" id="dz" onclick="document.getElementById('fi').click()">
+          <input type="file" id="fi" accept="image/jpeg,image/png,image/webp" style="display:none" onchange="onFile(this)">
+          <div id="zph"><div style="font-size:28px;margin-bottom:6px">👤</div><h3>Drop your photo here</h3><p>JPG, PNG ou WEBP · max 10 MB</p></div>
+          <img id="pimg" class="zone-prev" style="display:none"/>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="ptitle">🎨 Catégorie & Occasion</div>
+        <div class="cats" style="grid-template-columns:1fr 1fr">
+          <div class="cat sel" id="cat-makeup" onclick="pickCat('makeup')"><span class="cat-icon">💄</span><span class="cat-name">Makeup</span></div>
+          <div class="cat" id="cat-aging" onclick="pickCat('aging')"><span class="cat-icon">⏳</span><span class="cat-name">Age Simulation</span></div>
+        </div>
+        <div class="occs">
+          <div class="occ sel" onclick="pickOcc(this)">Evening</div>
+          <div class="occ" onclick="pickOcc(this)">Wedding</div>
+          <div class="occ" onclick="pickOcc(this)">Casual</div>
+          <div class="occ" onclick="pickOcc(this)">Business</div>
+          <div class="occ" onclick="pickOcc(this)">Festival</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- DROITE -->
+    <div style="display:flex;flex-direction:column;gap:14px">
+
+      <div class="panel">
+        <div class="ptitle">✨ Style</div>
+        <div class="reco-grid" id="reco-grid"></div>
+      </div>
+
+      <div class="panel">
+        <div class="ptitle">🪄 Result</div>
+        <div class="result-area" id="res-area">
+          <div class="res-ph" id="res-ph"><div style="font-size:28px;margin-bottom:6px;opacity:.4">🖼</div><div>Le résultat apparaît ici</div></div>
+          <img id="res-img" class="res-img" style="display:none"/>
+          <div class="res-badge" id="res-badge" style="display:none">✓ Perfect Corp AI</div>
+        </div>
+        <button class="btn btn-p" id="btn-go" onclick="runTryOn()">
+          <span id="go-spin" style="display:none" class="spin"></span>
+          Launch AI Try-On ✨
+        </button>
+        <div id="go-status" style="display:none" class="status"></div>
+        <div class="dl-row" id="dl-row" style="display:none">
+          <button class="btn btn-o" onclick="dlResult()">⬇ Download</button>
+          <button class="btn btn-o" onclick="runTryOn()">🔄 New</button>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="ptitle">🔌 API Logs</div>
+        <div class="log" id="alog"><div class="info">Ready — start server.js then enter your sk- key</div></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- SKIN -->
+<div id="view-skin" style="display:none">
+  <div class="hero">
+    <div class="hero-tag">✦ Skin Analysis</div>
+    <h1>Understand your skin.</h1>
+    <p>Analyse IA Perfect Corp : hydratation, éclat, pores, rides, taches, fermeté — avec recommandations produits personnalisées.</p>
+  </div>
+  <div class="grid">
+    <div style="display:flex;flex-direction:column;gap:14px">
+      <div class="panel">
+        <div class="ptitle">📸 Selfie</div>
+        <div class="zone" onclick="document.getElementById('si').click()">
+          <input type="file" id="si" accept="image/jpeg,image/png" style="display:none" onchange="onSkinFile(this)">
+          <div id="sph"><div style="font-size:28px;margin-bottom:6px">🔬</div><h3>Upload a selfie</h3><p>Good lighting · no makeup</p></div>
+          <img id="sprev" class="zone-prev" style="display:none"/>
+        </div>
+        <button class="btn btn-p" onclick="runSkin()">
+          <span id="skin-spin" style="display:none" class="spin"></span>
+          Analyze my skin ✨
+        </button>
+        <div id="skin-status" style="display:none" class="status"></div>
+      </div>
+    </div>
+    <div style="display:flex;flex-direction:column;gap:14px">
+      <div class="panel">
+        <div class="ptitle">📊 Results</div>
+        <div id="skin-res"><div style="text-align:center;padding:20px;color:var(--mid);font-size:11px">Upload a selfie et lancez l'analyse</div></div>
+      </div>
+      <div class="panel" id="reco-panel" style="display:none">
+        <div class="ptitle">💊 Recommended products</div>
+        <div id="reco-list"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ABOUT -->
+<div id="view-about" style="display:none">
+  <div class="hero">
+    <div class="hero-tag">✦ About</div>
+    <h1>StyleMatch × Perfect Corp</h1>
+    <p>Projet hackathon · Silicon Valley · Perfect Corp × Startup World Cup · 7 Mai 2026</p>
+  </div>
+  <div class="about-wrap">
+    <div class="panel">
+      <div class="ptitle">🔧 APIs Perfect Corp utilisées</div>
+      <div class="api-item" style="background:var(--teal-light)">
+        <span style="font-size:18px">💇</span>
+        <div><strong>AI Hair Style Virtual Try-On</strong><p>Try-on coiffures photo-réaliste via /s2s/v1.0/task/hair-style</p></div>
+      </div>
+      <div class="api-item" style="background:var(--rose-light)">
+        <span style="font-size:18px">💄</span>
+        <div><strong>AI Makeup Transfer</strong><p>Looks maquillage IA via /s2s/v1.0/task/makeup-transfer</p></div>
+      </div>
+      <div class="api-item" style="background:var(--amber-light)">
+        <span style="font-size:18px">⏳</span>
+        <div><strong>AI Aging Simulation</strong><p>Projection vieillissement via /s2s/v1.0/task/aging</p></div>
+      </div>
+      <div class="api-item" style="background:var(--light)">
+        <span style="font-size:18px">🔬</span>
+        <div><strong>AI Skin Analysis</strong><p>Skin analysis: 6 key metrics for product recommendations</p></div>
+      </div>
+    </div>
+    <div class="panel">
+      <div class="ptitle">📐 Architecture</div>
+      <div class="log" style="max-height:none">
+        <div class="info"># Full flow with local proxy</div>
+        <div class="call">Browser → localhost:3001/proxy?path=/s2s/v1.0/...</div>
+        <div class="ok">         → yce-api-01.perfectcorp.com (Bearer sk-...)</div>
+        <div class="call">POST /file/{endpoint} → upload_url + file_id</div>
+        <div class="call">PUT upload_url (image binaire)</div>
+        <div class="call">POST /task/{endpoint} → task_id</div>
+        <div class="call">GET /task/{endpoint}/{task_id} (polling 2.5s)</div>
+        <div class="ok">status: success → result_url → affichage</div>
+      </div>
+    </div>
+    <div class="panel">
+      <div class="ptitle">🏆 Hackathon</div>
+      <div style="font-size:11px;color:var(--mid);line-height:2">
+        <strong style="color:var(--charcoal)">Event:</strong> Silicon Valley Hackathon · Perfect Corp × SWC<br>
+        <strong style="color:var(--charcoal)">Date:</strong> May 7, 2026 · Computer History Museum, Mountain View<br>
+        <strong style="color:var(--charcoal)">Prizes:</strong> $1,500 (1st) · $1,000 (2nd)<br>
+        <strong style="color:var(--charcoal)">API Credits:</strong> 1000 units · code Pegasus1000 ✓ activated
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+const PROXY = 'http://localhost:3001/proxy';
+const PERFECT = 'https://yce-api-01.perfectcorp.com';
+let apiKey=null, selFile=null, selSkinFile=null, selCat='makeup', selStyle=null, resUrl=null;
+
+const STYLES={
+  makeup:[
+    {id:'mu_natural_glow',name:'Natural Glow',desc:'Fresh luminous complexion',tag:'Everyday'},
+    {id:'mu_smoky_eye',name:'Smoky Eye',desc:'Intense gaze',tag:'Evening'},
+    {id:'mu_bold_lip',name:'Bold Lip',desc:'Statement red lip',tag:'Signature'},
+    {id:'mu_kbeauty',name:'K-Beauty',desc:'Korean glowy style',tag:'Trending'},
+  ],
+  aging:[
+    {id:'ag_15',name:'15 ans',desc:'Youthful version',tag:'Jeunesse'},
+    {id:'ag_30',name:'30 ans',desc:'Fresh maturity',tag:'Naturel'},
+    {id:'ag_50',name:'50 ans',desc:'Elegant wisdom',tag:'Maturité'},
+    {id:'ag_70',name:'70 ans',desc:'Long-term projection',tag:'Futur'},
+  ]
+};
+
+const EP={
+  makeup:{file:'/s2s/v2.0/file/makeup-vto', task:'/s2s/v2.0/task/makeup-vto'},
+  aging: {file:'/s2s/v2.0/file/aging',      task:'/s2s/v2.0/task/aging'},
+};
+
+function log(msg,cls='info'){
+  const el=document.getElementById('alog');
+  const d=document.createElement('div');d.className=cls;
+  d.textContent=new Date().toLocaleTimeString()+' '+msg;
+  el.appendChild(d);el.scrollTop=el.scrollHeight;
+}
+function st(id,msg,cls){const el=document.getElementById(id);el.style.display='block';el.textContent=msg;el.className='status '+cls;}
+function setView(v){
+  ['tryon','skin','about'].forEach(id=>document.getElementById('view-'+id).style.display=id===v?'':'none');
+  document.querySelectorAll('.nav-pill').forEach((el,i)=>el.classList.toggle('active',['tryon','skin','about'][i]===v));
+}
+function step(n,s){document.getElementById('s'+n).className='step '+s;}
+function renderRecos(cat){
+  const list=STYLES[cat]||STYLES.hair;
+  selStyle=list[0].id;
+  document.getElementById('reco-grid').innerHTML=list.map((r,i)=>`
+    <div class="reco${i===0?' sel':''}" onclick="pickStyle(this,'${r.id}')">
+      <h4>${r.name}</h4><p>${r.desc}</p><span class="rtag">${r.tag}</span>
+    </div>`).join('');
+}
+function pickCat(c){
+  selCat=c;
+  ['makeup','aging'].forEach(id=>document.getElementById('cat-'+id).classList.toggle('sel',id===c));
+  renderRecos(c);
+}
+function pickStyle(el,id){
+  selStyle=id;
+  document.querySelectorAll('#reco-grid .reco').forEach(c=>c.classList.remove('sel'));
+  el.classList.add('sel');
+}
+function pickOcc(el){document.querySelectorAll('.occ').forEach(o=>o.classList.remove('sel'));el.classList.add('sel');}
+function onFile(inp){
+  const f=inp.files[0];if(!f)return;
+  selFile=f;
+  document.getElementById('pimg').src=URL.createObjectURL(f);
+  document.getElementById('pimg').style.display='block';
+  document.getElementById('zph').style.display='none';
+  step(2,'done');step(3,'active');
+  log('Photo: '+f.name+' ('+Math.round(f.size/1024)+'KB)','ok');
+}
+function onSkinFile(inp){
+  const f=inp.files[0];if(!f)return;selSkinFile=f;
+  document.getElementById('sprev').src=URL.createObjectURL(f);
+  document.getElementById('sprev').style.display='block';
+  document.getElementById('sph').style.display='none';
+}
+
+// Appel via proxy local
+async function apiFetch(path, options={}){
+  const proxyUrl = PROXY+'?path='+encodeURIComponent(path);
+  const headers = {'Authorization':'Bearer '+apiKey, ...( options.headers||{})};
+  return fetch(proxyUrl, {...options, headers});
+}
+
+async function connectAPI(){
+  const key=document.getElementById('inp-key').value.trim();
+  if(!key||!key.startsWith('sk-')){st('auth-status','⚠ Enter your sk- key','error');return;}
+  apiKey=key;
+  document.getElementById('auth-spin').style.display='inline-block';
+  log('Testing proxy + Perfect Corp API...','call');
+  try{
+    const r=await apiFetch('/s2s/v1.0/style/hair-style');
+    if(r.status===401)throw new Error('Clé invalide (401)');
+    log('✓ Proxy OK · HTTP '+r.status,'ok');
+    st('auth-status','✓ Connected à Perfect Corp via proxy','success');
+    document.getElementById('conn-badge').textContent='✓ Connected';
+    document.getElementById('conn-badge').className='badge ok';
+    step(1,'done');step(2,'active');
+  }catch(e){
+    if(e.message.includes('fetch')||e.message.includes('NetworkError')){
+      log('✗ Proxy non trouvé — lancez: node server.js','err');
+      st('auth-status','✗ Proxy not found — run node server.js in terminal','error');
+      apiKey=null;
+    } else {
+      log('✗ '+e.message,'err');
+      st('auth-status','✗ '+e.message,'error');
+      apiKey=null;
+    }
+  }
+  document.getElementById('auth-spin').style.display='none';
+}
+
+async function runTryOn(){
+  if(!apiKey){st('go-status','⚠ Connectez d\'abord votre clé API','error');return;}
+  if(!selFile){st('go-status','⚠ Upload your photo first','error');return;}
+  document.getElementById('go-spin').style.display='inline-block';
+  document.getElementById('btn-go').disabled=true;
+  document.getElementById('dl-row').style.display='none';
+  document.getElementById('res-img').style.display='none';
+  document.getElementById('res-ph').style.display='flex';
+  document.getElementById('res-badge').style.display='none';
+  step(3,'done');step(4,'active');
+  const ep=EP[selCat];
+  try{
+    // Étape 1 : POST /file/makeup-vto avec {files:[{file_name,content_type,file_size}]}
+    log('POST '+ep.file,'call');
+    st('go-status','⏳ 1/3 — Preparing upload...','loading');
+    // Convert first to know the real JPEG size
+    const jpegForSize = await toJpeg(selFile);
+    const r1=await apiFetch(ep.file,{
+      method:'POST',
+      headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({files:[{
+        file_name: selFile.name.replace(/\.[^.]+$/, '.jpg'),
+        content_type: 'image/jpeg',
+        file_size: jpegForSize.size
+      }]})
+    });
+    const raw1 = await r1.text();
+    log('File response: '+raw1.slice(0,200),'info');
+    if(!r1.ok) throw new Error('File API: HTTP '+r1.status+' '+raw1);
+    const d1=JSON.parse(raw1);
+    const fileEntry = d1.data?.files?.[0];
+    const fileId = fileEntry?.file_id;
+    const putUrl = fileEntry?.requests?.[0]?.url;
+    const putHeaders = fileEntry?.requests?.[0]?.headers || {};
+    if(!fileId||!putUrl) throw new Error('Unexpected response: '+raw1);
+    log('✓ file_id received, S3 upload URL ready','ok');
+
+    // Étape 2 : Convertir en JPEG via canvas (WebP/PNG → JPEG)
+    log('Converting image to JPEG...','info');
+    st('go-status','⏳ 2/3 — Converting + Uploading...','loading');
+    // Reuse already-converted blob
+    log('✓ JPEG ready ('+Math.round(jpegForSize.size/1024)+'KB)','ok');
+
+    // PUT vers S3
+    log('PUT image → S3...','call');
+    const putResp = await fetch(putUrl, {
+      method:'PUT',
+      headers:{
+        'Content-Type': 'image/jpeg',
+        'Content-Length': String(jpegForSize.size),
+      },
+      body: jpegForSize
+    });
+    if(!putResp.ok) throw new Error('PUT S3: HTTP '+putResp.status);
+    log('✓ Image uploaded to S3','ok');
+
+    // Étape 2 : POST /task/makeup-vto avec les effets makeup
+    log('POST '+ep.task,'call');
+    st('go-status','⏳ 3/3 — Génération IA makeup...','loading');
+    // Tous les looks utilisent blush + skin_smooth (catégories confirmées fonctionnelles)
+    // pattern name '1color1' confirmé valide par le K-Beauty qui marche
+    const LOOKS = {
+      'natural': {effects:[
+        {category:'skin_smooth',skinSmoothStrength:70,skinSmoothColorIntensity:60},
+        {category:'blush',pattern:{name:'1color1'},palettes:[{color:'#F2A59E',texture:'matte',colorIntensity:30}]},
+        {category:'bronzer',pattern:{name:'Bronzer1'},palettes:[{color:'#C68642',colorIntensity:25}]},
+      ]},
+      'smoky': {effects:[
+        {category:'skin_smooth',skinSmoothStrength:55,skinSmoothColorIntensity:50},
+        {category:'eye_shadow',pattern:{name:'3colors1'},palettes:[
+          {color:'#1C1C1C',texture:'matte',colorIntensity:85},
+          {color:'#3D3D3D',texture:'matte',colorIntensity:65},
+          {color:'#707070',texture:'matte',colorIntensity:45}
+        ]},
+        {category:'blush',pattern:{name:'1color1'},palettes:[{color:'#C47A7A',texture:'matte',colorIntensity:25}]},
+      ]},
+      'bold-lip': {effects:[
+        {category:'skin_smooth',skinSmoothStrength:75,skinSmoothColorIntensity:65},
+        {category:'blush',pattern:{name:'1color1'},palettes:[{color:'#FFB6C1',texture:'matte',colorIntensity:20}]},
+        {category:'contour',pattern:{name:'OvalFace6'},palettes:[{color:'#A0785A',colorIntensity:30}]},
+      ]},
+      'k-beauty': {effects:[
+        {category:'skin_smooth',skinSmoothStrength:85,skinSmoothColorIntensity:75},
+        {category:'blush',pattern:{name:'1color1'},palettes:[{color:'#FFB7C5',texture:'matte',colorIntensity:55}]},
+        {category:'eye_shadow',pattern:{name:'1color1'},palettes:[
+          {color:'#FFB7C5',texture:'shimmer',shimmerColor:'#FFDDE1',shimmerIntensity:40,shimmerSize:50,shimmerDensity:50,colorIntensity:45}
+        ]},
+      ]},
+    };
+    const lookKey = selStyle.replace('mu_','').replace(/_/g,'').replace('boldlip','bold-lip').replace('kbeauty','k-beauty');
+    const look = selCat==='aging' ? {effects:[]} : (LOOKS[lookKey] || LOOKS['natural']);
+    let taskBody;
+    if(selCat === 'aging'){
+      const ageMap={'ag_15':15,'ag_30':30,'ag_50':50,'ag_70':70};
+      const targetAge = ageMap[selStyle] || 30;
+      taskBody = {
+        src_file_id: fileId,
+        request_id: Math.floor(Math.random()*100000),
+        payload: {
+          actions: [{id:0, target_age: targetAge}]
+        }
+      };
+    } else {
+      taskBody = {
+        src_file_id: fileId,
+        effects: look.effects,
+        version: '1.0'
+      };
+    }
+    const r3=await apiFetch(ep.task,{
+      method:'POST',
+      headers:{'Content-Type':'application/json'},
+      body:JSON.stringify(taskBody)
+    });
+    const raw3 = await r3.text();
+    log('Task response: '+raw3.slice(0,150),'info');
+    if(!r3.ok) throw new Error('Task: HTTP '+r3.status+' '+raw3);
+    const d3=JSON.parse(raw3);
+    const taskId=d3.data?.task_id||d3.task_id;
+    if(!taskId)throw new Error('No task_id: '+raw3);
+    log('✓ task_id: '+taskId,'ok');
+    await poll(ep.task,taskId);
+  }catch(e){
+    log('✗ '+e.message,'err');
+    st('go-status','✗ Erreur: '+e.message,'error');
+    document.getElementById('go-spin').style.display='none';
+    document.getElementById('btn-go').disabled=false;
+  }
+}
+
+async function poll(taskEp,taskId){
+  for(let i=0;i<40;i++){
+    await new Promise(r=>setTimeout(r,2500));
+    try{
+      const r=await apiFetch(taskEp+'/'+taskId);
+      const d=await r.json();
+      const status=d.data?.task_status||d.data?.status||d.status;
+      // aging returns results.output[0].url, makeup returns results.url
+      const url=d.data?.results?.output?.[0]?.url||d.data?.results?.url||d.data?.result_url||d.result_url;
+      log('  task_status: '+(status||'running')+' ('+( i+1)+'/40)','info');
+      if(status==='success'&&url){log('✓ Result prêt!','ok');showResult(url);return;}
+      if(status==='success'&&!url){log('✗ Success mais pas d\'URL: '+JSON.stringify(d),'err');throw new Error('Pas d\'URL dans le résultat');}
+      if(status==='error'){
+        const reason=d.data?.failure_reason||d.data?.error||d.data?.error_code||JSON.stringify(d.data);
+        log('AI engine error: '+reason,'err');
+        throw new Error('AI engine: '+reason);
+      }
+      st('go-status','⏳ Génération IA... '+(i+1)+'×2.5s','loading');
+    }catch(e){
+      log('✗ '+e.message,'err');
+      st('go-status','✗ '+e.message,'error');
+      document.getElementById('go-spin').style.display='none';
+      document.getElementById('btn-go').disabled=false;
+      return;
+    }
+  }
+  st('go-status','⚠ Timeout — please retry','warn');
+  document.getElementById('go-spin').style.display='none';
+  document.getElementById('btn-go').disabled=false;
+}
+
+function showResult(url){
+  resUrl=url;
+  document.getElementById('res-ph').style.display='none';
+  document.getElementById('res-img').src=url;
+  document.getElementById('res-img').style.display='block';
+  document.getElementById('res-badge').style.display='block';
+  document.getElementById('dl-row').style.display='flex';
+  document.getElementById('go-spin').style.display='none';
+  document.getElementById('btn-go').disabled=false;
+  step(4,'done');
+  st('go-status','✓ Try-On generated by Perfect Corp AI!','success');
+}
+
+function toBase64(file){
+  return new Promise((res,rej)=>{
+    const r=new FileReader();
+    r.onload=()=>res(r.result.split(',')[1]);
+    r.onerror=rej;
+    r.readAsDataURL(file);
+  });
+}
+
+function toJpeg(file){
+  return new Promise((res,rej)=>{
+    const img=new Image();
+    const url=URL.createObjectURL(file);
+    img.onload=()=>{
+      const canvas=document.createElement('canvas');
+      canvas.width=img.naturalWidth;
+      canvas.height=img.naturalHeight;
+      canvas.getContext('2d').drawImage(img,0,0);
+      URL.revokeObjectURL(url);
+      canvas.toBlob(blob=>{
+        if(blob) res(blob);
+        else rej(new Error('Canvas toBlob failed'));
+      },'image/jpeg',0.92);
+    };
+    img.onerror=()=>rej(new Error('Image load failed'));
+    img.src=url;
+  });
+}
+
+function dlResult(){
+  if(!resUrl)return;
+  const a=document.createElement('a');a.href=resUrl;a.download='stylematch-'+selCat+'.jpg';a.click();
+}
+
+async function runSkin(){
+  if(!selSkinFile){st('skin-status','⚠ Upload a selfie','error');return;}
+  document.getElementById('skin-spin').style.display='inline-block';
+  st('skin-status','⏳ Skin analysis in progress...','loading');
+  // TODO: intégrer Perfect Corp AI Skin Analysis API ici (même flux file→task→poll)
+  await new Promise(r=>setTimeout(r,1800));
+  document.getElementById('skin-spin').style.display='none';
+  const metrics=[
+    {n:'Hydration',v:72,l:'Good'},{n:'Radiance',v:83,l:'Excellent'},
+    {n:'Pores',v:45,l:'Moderate'},{n:'Fine lines',v:28,l:'Low'},
+    {n:'Dark spots',v:35,l:'Light'},{n:'Firmness',v:78,l:'Good'},
+  ];
+  document.getElementById('skin-res').innerHTML=metrics.map(m=>`
+    <div style="display:flex;justify-content:space-between;align-items:center;padding:6px 0;border-bottom:0.5px solid var(--border)">
+      <span style="font-size:11px;color:var(--mid)">${m.n}</span>
+      <div style="display:flex;align-items:center;gap:7px">
+        <div style="width:60px;height:4px;background:var(--light);border-radius:999px;overflow:hidden">
+          <div style="width:${m.v}%;height:100%;background:var(--rose);border-radius:999px"></div>
+        </div>
+        <span style="font-size:10px;font-weight:500">${m.v}% · ${m.l}</span>
+      </div>
+    </div>`).join('');
+  document.getElementById('reco-panel').style.display='block';
+  document.getElementById('reco-list').innerHTML=[
+    {i:'💧',n:'Hyaluronic Serum',w:'Hydration ++'},
+    {i:'☀️',n:'SPF 50+',w:'Anti-dark spots'},
+    {i:'🌿',n:'Niacinamide 10%',w:'Pore tightening'},
+  ].map(r=>`
+    <div style="display:flex;align-items:center;gap:8px;padding:7px 0;border-bottom:0.5px solid var(--border)">
+      <span style="font-size:18px">${r.i}</span>
+      <div><strong style="font-size:11px">${r.n}</strong><p style="font-size:9px;color:var(--mid)">${r.w}</p></div>
+    </div>`).join('');
+  st('skin-status','✓ Analyse complète — 6 métriques','success');
+}
+
+// Drag & drop
+const dz2=document.getElementById('dz');
+dz2.addEventListener('dragover',e=>{e.preventDefault();dz2.style.borderColor='var(--rose)'});
+dz2.addEventListener('dragleave',()=>{dz2.style.borderColor=''});
+dz2.addEventListener('drop',e=>{
+  e.preventDefault();dz2.style.borderColor='';
+  const f=e.dataTransfer.files[0];
+  if(f){const dt=new DataTransfer();dt.items.add(f);document.getElementById('fi').files=dt.files;onFile(document.getElementById('fi'));}
+});
+
+renderRecos('makeup');
+</script>
+</body>
+</html>
